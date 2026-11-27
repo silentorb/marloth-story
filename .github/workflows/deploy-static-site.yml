@@ -1,17 +1,15 @@
 name: Deploy static site
 
-# Tome or Imp package changes do not auto-trigger this workflow.
-# Redeploy after those updates via workflow_dispatch or by bumping vars.TOME_REF / vars.IMP_REF.
+# Builds in the Tome release image pinned by ./Dockerfile (FROM line) and deploys to S3.
+# A Tome release does not redeploy this site; Dependabot's Dockerfile bump PR does.
 on:
   push:
     branches:
       - main
     paths:
       - content/**
-      - package.json
-      - bunfig.toml
+      - Dockerfile
       - scripts/ci-build-static-site.sh
-      - .devcontainer/**
       - .github/workflows/deploy-static-site.yml
   workflow_dispatch:
 
@@ -19,69 +17,15 @@ concurrency:
   group: deploy-static-site
   cancel-in-progress: true
 
-permissions:
-  id-token: write
-  contents: read
-
 jobs:
   deploy:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout marloth-story
-        uses: actions/checkout@v4
-
-      - name: Checkout tome
-        uses: actions/checkout@v4
-        with:
-          repository: silentorb/tome
-          path: tome
-          ref: ${{ vars.TOME_REF || 'main' }}
-
-      - name: Checkout imp-ts
-        uses: actions/checkout@v4
-        with:
-          repository: silentorb/imp-ts
-          path: imp-ts
-          ref: ${{ vars.IMP_REF || 'main' }}
-
-      - name: Checkout imp-graph-view
-        uses: actions/checkout@v4
-        with:
-          repository: silentorb/imp-graph-view
-          path: imp-graph-view
-          ref: ${{ vars.IMP_GRAPH_VIEW_REF || 'main' }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build devcontainer image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: .devcontainer/Dockerfile
-          load: true
-          tags: marloth-ci:local
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Build static site
-        env:
-          TOME_ROOT: ${{ github.workspace }}/tome
-          IMP_ROOT: ${{ github.workspace }}/imp-ts
-          IMP_GRAPH_VIEW_ROOT: ${{ github.workspace }}/imp-graph-view
-        run: bash scripts/ci-build-static-site.sh --run-only
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
-
-      - name: Sync to S3
-        run: aws s3 sync dist/web/ "s3://${{ vars.S3_BUCKET }}/" --delete
-
-      - name: Invalidate CloudFront
-        run: |
-          aws cloudfront create-invalidation \
-            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" \
-            --paths "/*"
+    uses: silentorb/tome/.github/workflows/deploy-static-site.yml@v0.12.0
+    permissions:
+      id-token: write
+      contents: read
+    with:
+      dist-dir: dist/web
+      aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
+      aws-region: ${{ vars.AWS_REGION }}
+      s3-bucket: ${{ vars.S3_BUCKET }}
+      cloudfront-distribution-id: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}

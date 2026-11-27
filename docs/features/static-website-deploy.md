@@ -4,58 +4,50 @@ Deploy the Astro static site from `dist/web/` to an existing S3 bucket and inval
 
 ## Summary
 
-On pushes to `main` (and manual dispatch), a GitHub Actions workflow checks out **marloth-story**, **silentorb/tome**, **silentorb/imp-ts**, and **silentorb/imp-graph-view**, builds the site inside the devcontainer Docker image, syncs output to S3 with full replacement, and invalidates the CloudFront distribution. S3 and CloudFront are **already provisioned**; this feature covers repo-side automation and the IAM/GitHub wiring to connect them.
+On pushes to `main` (and manual dispatch), the workflow calls Tome's reusable [`deploy-static-site.yml`](https://github.com/silentorb/tome/blob/main/.github/workflows/deploy-static-site.yml). It runs `scripts/ci-build-static-site.sh`, which builds the site in the **published Tome release image** pinned by this repo's `Dockerfile` (`FROM ghcr.io/silentorb/tome:<x.y>`), offline. Then it syncs the output to S3 with full replacement and invalidates CloudFront. No Tome or Imp source is checked out. S3 and CloudFront are **already provisioned**.
 
 ## When to read this
 
-- Changing deploy triggers, path filters, or workflow steps
-- Configuring GitHub secrets/variables or AWS IAM for deploy
+- Changing deploy triggers, path filters, or the build script
+- Bumping the Tome pin
+- Configuring GitHub variables or AWS IAM for deploy
 - Troubleshooting failed deploys or stale CloudFront cache
 
 ## Requirements
 
-- **Must** build with the same devcontainer image used for local development (Bun + pinned lockfile from `silentorb/tome`).
-- **Must** checkout `silentorb/tome`, `silentorb/imp-ts`, and `silentorb/imp-graph-view` alongside marloth-story in CI (build tooling lives in the tome repo; tome workspaces resolve Imp from `../imp-ts/packages/*` and `../imp-graph-view`).
-- **Must** run `tome-static-site` tests and `web:build` to produce `dist/web/` (see [`static-website.md`](../tome/docs/features/static-website.md) in the tome repo).
-- **Must** deploy on relevant changes to `main` via path filters (content, marloth CI scripts, devcontainer, workflow).
-- **Must** replace bucket contents on each deploy (`aws s3 sync --delete`).
-- **Must** invalidate CloudFront after each successful sync (`/*`).
-- **Must** authenticate to AWS via GitHub OIDC (no long-lived access keys in the repository).
-- **Should** run `tome-static-site` tests before build in CI.
-- **May** support manual `workflow_dispatch` for first deploy and debugging.
+- **Must** build in the Tome release image pinned by `Dockerfile`, with `--network none`.
+- **Must** use the same build script locally and in CI; only the image origin differs (`TOME_IMAGE`).
+- **Must** deploy on relevant changes to `main` via path filters (content, `Dockerfile`, build script, workflow).
+- **Must** replace bucket contents on each deploy (`aws s3 sync --delete`) and invalidate CloudFront (`/*`).
+- **Must** authenticate to AWS via GitHub OIDC (no long-lived access keys).
+- **May** support manual `workflow_dispatch`.
 
 ## Design rationale
 
-Building inside the devcontainer image keeps CI aligned with local dev (same Bun version, same dependency install path). The tome repo supplies packages and `bun.lock`; Imp supplies workspace packages that tome-query / static-site depend on; marloth-story supplies `content/`. Deploy steps run on the GitHub runner so OIDC credential exchange stays straightforward. Full bucket replace matches the ephemeral bucket model; CloudFront invalidation ensures HTML and assets update without per-object cache tuning in v1.
+The release image already carries Tome, Imp, baked dependencies and the canvas native libraries, and Tome's own CI validated it (full test suite, offline) before publishing. Building in it keeps the site independent of Tome's source layout. The `Dockerfile` `FROM` line is the standard, Dependabot-readable pin. The image is used directly (`docker run`), not built on; the `Dockerfile` exists for the pin.
 
-**Tome-only or Imp-only changes** do not auto-trigger marloth deploy (path filters are marloth-scoped). After updating those packages, run `workflow_dispatch` or bump the optional `TOME_REF` / `IMP_REF` repository variables.
+A site's content format must match its pinned image. A pin bump can need a content migration in the same PR, so bump PRs aren't always plain merges.
 
 ## Behavior / pipeline
 
-1. **Trigger:** push to `main` matching path filters, or `workflow_dispatch`.
-2. **Checkout** marloth-story, `silentorb/tome` (into `./tome`; ref from `vars.TOME_REF` or `main`), `silentorb/imp-ts` (into `./imp-ts`; ref from `vars.IMP_REF` or `main`), and `silentorb/imp-graph-view` (into `./imp-graph-view`; ref from `vars.IMP_GRAPH_VIEW_REF` or `main`).
-3. **Build devcontainer image** from `.devcontainer/Dockerfile` (Docker layer cache via GHA).
-4. **Build in container:** bind-mount marloth, tome (`/workspaces/tome`), Imp (`/workspaces/imp-ts`), and imp-graph-view (`/workspaces/imp-graph-view`), `bun install --frozen-lockfile` in Imp then tome workspace, run static-site tests, `bun run web:build` with `--content-dir` pointing at marloth `content/`.
-5. **Assume IAM role** via GitHub OIDC (`aws-actions/configure-aws-credentials`).
-6. **Sync to S3:** `aws s3 sync dist/web/ s3://$S3_BUCKET/ --delete`.
-7. **Invalidate CloudFront:** `aws cloudfront create-invalidation --paths "/*"`.
+1. **Trigger:** push to `main` matching path filters, or `workflow_dispatch`. A Tome release does not redeploy this site; the Dependabot bump PR does, when merged.
+2. **Build:** `scripts/ci-build-static-site.sh` reads the image from the `Dockerfile` `FROM` (or `TOME_IMAGE`), then `docker run --network none` as the image's own user, with the repo mounted read-only at `/site` and `dist/`, `data/` writable. It runs the image's `web:build --repo /site`, writing `dist/web/` and the cache `data/tome.sqlite`.
+3. **Assume IAM role** via GitHub OIDC, **sync** `dist/web/` to S3 with `--delete`, **invalidate** CloudFront `/*`.
 
-Concurrency group `deploy-static-site` with `cancel-in-progress: true` so overlapping pushes deploy only the latest.
+Concurrency group `deploy-static-site` with `cancel-in-progress: true`.
 
 ## Inputs / outputs / artifacts
 
 | Input | Source |
 | --- | --- |
-| Design corpus | `content/` (git-tracked, marloth-story) |
-| Build tooling | `silentorb/tome` (`packages/tome-static-site/`, `packages/tome-db/`, `bun.lock`) |
-| Imp workspace packages | `silentorb/imp-ts` (`../imp-ts/packages/*` from the tome checkout) |
-| Imp graph view workspace | `silentorb/imp-graph-view` (`../imp-graph-view` from the tome checkout) |
-| Devcontainer image | `.devcontainer/Dockerfile` |
+| Site content | `content/` (git-tracked) |
+| Tome release image | `Dockerfile` `FROM ghcr.io/silentorb/tome:<x.y>` |
+| Deploy workflow | `silentorb/tome/.github/workflows/deploy-static-site.yml@v<x.y.z>` |
 
 | Output | Destination |
 | --- | --- |
 | Static HTML | Existing S3 bucket (full replace) |
-| CDN cache bust | CloudFront invalidation on existing distribution |
+| CDN cache bust | CloudFront invalidation |
 
 | GitHub configuration | Purpose |
 | --- | --- |
@@ -63,9 +55,8 @@ Concurrency group `deploy-static-site` with `cancel-in-progress: true` so overla
 | `AWS_REGION` (variable) | S3 bucket region |
 | `S3_BUCKET` (variable) | Existing bucket name |
 | `CLOUDFRONT_DISTRIBUTION_ID` (variable) | Existing distribution ID |
-| `TOME_REF` (variable, optional) | Git ref for `silentorb/tome` checkout (default: `main`) |
-| `IMP_REF` (variable, optional) | Git ref for `silentorb/imp-ts` checkout (default: `main`) |
-| `IMP_GRAPH_VIEW_REF` (variable, optional) | Git ref for `silentorb/imp-graph-view` checkout (default: `main`) |
+
+The former `TOME_REF`, `IMP_REF` and `IMP_GRAPH_VIEW_REF` variables are no longer read and can be deleted.
 
 ## Quick start
 
@@ -105,19 +96,7 @@ Concurrency group `deploy-static-site` with `cancel-in-progress: true` so overla
 
 - **S3:** `ListBucket`, `GetBucketLocation` on the bucket; `PutObject`, `DeleteObject`, `GetObject` on `arn:aws:s3:::BUCKET_NAME/*`
 - **CloudFront:** `CreateInvalidation` on `arn:aws:cloudfront::ACCOUNT_ID:distribution/DISTRIBUTION_ID`
-
-**Set GitHub repository settings** (Settings → Secrets and variables → Actions):
-
-| Name | Type |
-| --- | --- |
-| `AWS_ROLE_ARN` | Variable |
-| `AWS_REGION` | Variable |
-| `S3_BUCKET` | Variable |
-| `CLOUDFRONT_DISTRIBUTION_ID` | Variable |
-| `TOME_REF` | Variable (optional) |
-| `IMP_REF` | Variable (optional) |
-
-**Cross-repo checkout:** If `silentorb/tome` or `silentorb/imp-ts` is private, ensure the marloth-story workflow token can read them (org setting: allow workflows to access other org repos). If checkout fails with 403/404, add a fine-grained PAT as `secrets.TOME_REPO_TOKEN` on the tome and Imp checkout steps.
+**Set GitHub repository variables** (Settings → Secrets and variables → Actions): `AWS_ROLE_ARN`, `AWS_REGION`, `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`.
 
 ### First deploy
 
@@ -127,56 +106,40 @@ Actions → **Deploy static site** → **Run workflow**.
 
 | Option | Where | Default |
 | --- | --- | --- |
-| Deploy branch | Workflow | `main` |
-| Tome ref | `vars.TOME_REF` | `main` |
-| Imp ref | `vars.IMP_REF` | `main` |
-| Site base path | `TOME_WEB_BASE` or `MARLOTH_WEB_BASE` at build time | `/` |
-| Path filters | Workflow | content, CI scripts, devcontainer, workflow |
+| Tome release | `Dockerfile` `FROM` (Dependabot `docker`) | — |
+| Deploy workflow version | `uses: …@v<x.y.z>` (Dependabot `github-actions`) | — |
+| Image override | `TOME_IMAGE` | the pin |
+| Site base path | `TOME_WEB_BASE` (legacy `MARLOTH_WEB_BASE`) | `/` |
 
-If the site is served under a CloudFront path prefix, set `TOME_WEB_BASE` (or `MARLOTH_WEB_BASE`) in the workflow build step env.
+Keep the two pins on the same Tome release.
 
 ## Verification
 
-### Simulate CI build (before push)
-
-On the **host** (or WSL) where Docker is installed — not inside a devcontainer that lacks Docker:
+Reproduce CI locally (Docker required):
 
 ```bash
-# Clone tome and imp-ts alongside marloth-story (or set TOME_ROOT / IMP_ROOT)
-git clone https://github.com/silentorb/tome.git tome       # once
-git clone https://github.com/silentorb/imp-ts.git imp      # once
-bun run web:build:ci
+bun run web:build        # = bash scripts/ci-build-static-site.sh, pinned published image
 ```
 
-Same as `bash scripts/ci-build-static-site.sh`: builds the devcontainer image, bind-mounts marloth, tome, and Imp, runs as the checkout owner UID/GID (like GitHub Actions), then tests + `web:build`. Bun is installed to `/usr/local/bun` in the image so it is available regardless of container user. `IMP_ROOT` defaults to a sibling of `TOME_ROOT`.
-
-From **silentorb-workbench**, point at the mounted sibling repos:
+Against local Tome / Imp working trees, from silentorb-workbench:
 
 ```bash
-cd repos/marloth-story
-TOME_ROOT="$(pwd)/../tome" bun run web:build:ci
+scripts/ci-local.sh marloth-story                # builds + validates the Tome image first
+scripts/ci-local.sh marloth-story --no-upstream  # reuse an existing ghcr.io/silentorb/tome:local
 ```
 
-For a fast in-workbench build (not CI parity), use `bash scripts/build-static-site.sh` from the workbench root instead.
-
-### After deploy hook-up
-
-1. Run workflow via `workflow_dispatch`.
-2. Confirm objects in S3: `index.html`, `{id}/index.html`, `_astro/*`.
-3. Open the CloudFront URL; confirm content matches latest `main`.
-4. Push a small `content/` change on `main`; confirm automatic redeploy.
+After deploy: confirm objects in S3 and the CloudFront URL match latest `main`.
 
 ## Implementation pointers
 
 | Piece | Path |
 | --- | --- |
-| CI build simulation | `scripts/ci-build-static-site.sh` (`bun run web:build:ci`) |
-| Workflow | `.github/workflows/deploy-static-site.yml` |
-| Devcontainer image | `.devcontainer/Dockerfile` |
-| Docker build context exclusions | `.dockerignore` |
-| Static site build (tome repo) | `web:build` in `silentorb/tome` → [`static-website.md`](../tome/docs/features/static-website.md) |
+| Build script (local and CI) | `scripts/ci-build-static-site.sh` (`bun run web:build`) |
+| Tome pin | `Dockerfile` |
+| Pin updates | `.github/dependabot.yml` |
+| Workflow | `.github/workflows/deploy-static-site.yml` → Tome's reusable workflow |
+| Image contract | Tome [`container.md`](https://github.com/silentorb/tome/blob/main/docs/features/container.md) § Consuming the image for corpus sites |
 
 ## See also
 
-- [`static-website.md`](../tome/docs/features/static-website.md) — Astro build and output layout
-- [`tome-db.md`](../tome/docs/features/tome-db.md) — content store read at build time
+- [`static-website.md`](https://github.com/silentorb/tome/blob/main/docs/features/static-website.md) — Astro build and output layout

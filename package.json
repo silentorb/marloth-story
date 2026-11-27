@@ -6,7 +6,7 @@
     "content:export": "bun scripts/export-graph-to-content.ts",
     "content:sync": "TOME_CONTENT_PATH=\"${TOME_CONTENT_PATH:-$PWD/content}\" bash ../tome/scripts/content-sync.sh",
     "validate:workspace": "bun scripts/validate-workspace.ts",
-    "web:build:ci": "bash scripts/ci-build-static-site.sh"
+    "web:build": "bash scripts/ci-build-static-site.sh"
   },
   "devDependencies": {}
 }

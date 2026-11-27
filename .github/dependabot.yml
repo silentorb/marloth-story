@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # Tome release image pin (Dockerfile FROM ghcr.io/silentorb/tome:<x.y>).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+  # Reusable deploy workflow pin (silentorb/tome/...@v<x.y.z>).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
