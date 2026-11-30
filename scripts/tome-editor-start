@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-WORKBENCH_ROOT="${WORKBENCH_ROOT:-/workspaces/silentorb-workbench}"
-TOME_EDITOR="${TOME_EDITOR_ROOT:-$WORKBENCH_ROOT/repos/tome}/packages/tome-editor"
+# TOME_EDITOR_ROOT is the tome repo root; default is the sibling checkout.
+TOME_EDITOR="${TOME_EDITOR_ROOT:-$ROOT/../tome}/packages/tome-editor"
 API_PORT="${TOME_EDITOR_API_PORT:-${MARLOTH_EDITOR_API_PORT:-3847}}"
 API_BASE="http://127.0.0.1:${API_PORT}"
 WEBVIEW_URL="${TOME_EDITOR_WEBVIEW_URL:-${MARLOTH_EDITOR_WEBVIEW_URL:-http://127.0.0.1:5173}}"
@@ -13,7 +13,8 @@ export TOME_DB_PATH="${TOME_DB_PATH:-$ROOT/data/tome.sqlite}"
 
 if [[ ! -d "$TOME_EDITOR" ]]; then
   echo "tome-editor not found at $TOME_EDITOR" >&2
-  echo "Open silentorb-workbench devcontainer with repos/tome mounted." >&2
+  echo "Clone tome as a sibling of this repo (or set TOME_EDITOR_ROOT)." >&2
+  echo "In silentorb-workbench, the inner tome service already runs the editor: scripts/compose up -d tome" >&2
   exit 1
 fi
 

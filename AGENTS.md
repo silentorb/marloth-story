@@ -11,18 +11,18 @@ This workspace supports a **design-heavy, highly traceable** writing process for
 
 The git-tracked design corpus in `./content/` is a property graph: node markdown and relationship instances under `content/data/`, workspace model JSON under `content/model/`, with a local SQLite cache under `./data/` for fast queries.
 
-> **Dev environment:** Open the **silentorb-workbench** devcontainer for editor, tests, and static site builds. VS Code tooling tasks live there; this repo's tasks cover content sync and validation only.
+> **Dev environment:** Work in the **silentorb-workbench** agent container (`scripts/agent claude`, or any workbench script from the host) for editor, tests, and static site builds. Workbench scripts and VS Code tasks live there; this repo's tasks cover content sync and validation only.
 
 ## Project Context
 
 - This repository contains the Marloth Story project, related to the Marloth series of fantasy novels and overlapping game-design work.
 - Keep updates aligned with the repository's current scope and documentation.
-- The `./docs` directory contains meta information about the design of this workspace, mostly intended for AI agents. Authoritative **project feature** specs for Tome tooling live in the sibling **`tome`** repo at `../tome/docs/features/` (or `repos/tome/docs/features/` from silentorb-workbench). Marloth-specific deploy docs remain in [`docs/features/static-website-deploy.md`](./docs/features/static-website-deploy.md). The **design ontology** lives at [`docs/ontology.md`](./docs/ontology.md).
+- The `./docs` directory contains meta information about the design of this workspace, mostly intended for AI agents. Authoritative **project feature** specs for Tome tooling live in the sibling **`tome`** repo at `../tome/docs/features/` (`/workspaces/tome/docs/features/` in the silentorb-workbench agent container). Marloth-specific deploy docs remain in [`docs/features/static-website-deploy.md`](./docs/features/static-website-deploy.md). The **design ontology** lives at [`docs/ontology.md`](./docs/ontology.md).
 - The `./content` directory is the **canonical store root**: `content/data/nodes/{shard}/{nodeId}.md` per live node (archived under `content/archive/nodes/`); `content/data/relationships/{shard}/{digest}.json` per live relationship (archived under `content/archive/relationships/`); `content/model/` holds `associations.json`, `schema.json`, `table-schemas.json`, `views.json`, `dynamic-properties.json`, and `extensions.json`.
 - The `./data/tome.sqlite` file is a **local query cache** (gitignored; legacy `data/marloth.sqlite` may still exist). It is rebuilt from `./content` on editor API startup and via `bun run content:sync`.
-- TypeScript domain scripts live under `./scripts/`; Tome packages (`tome-db`, `tome-flatfile`, `tome-sqlite`, `tome-editor`, `tome-static-site`) live in the sibling **`tome`** repository. In silentorb-workbench, open the devcontainer and use the **`tome` Compose service** for `editor:dev` (not this repo directly).
+- TypeScript domain scripts live under `./scripts/`; Tome packages (`tome-db`, `tome-flatfile`, `tome-sqlite`, `tome-editor`, `tome-static-site`) live in the sibling **`tome`** repository. In silentorb-workbench, the inner **`tome` Compose service** (`scripts/compose up -d tome`) runs `editor:dev` (not this repo directly).
 - The `./exports/` directory holds **archival** legacy export archives (`.zip` or unpacked trees). Use them only as a reference when data is missing from the graph—not as the primary update path (see **Graph data workflow** below).
-- All external dependencies and tooling installs should be performed within the silentorb-workbench devcontainer. The **`tome` Compose service** runs the editor against this repo's `content/`. **Rebuild the container** after changing `package.json` or `bun.lock` in workbench or tome — do not run `bun install` manually in a terminal or on the host.
+- All external dependencies and tooling installs should be performed within the silentorb-workbench agent container. The **`tome` Compose service** runs the editor against this repo's `content/`. After changing `package.json` or `bun.lock` in tome, run `scripts/compose restart tome` (it reinstalls into the shared node_modules volume); after changing tome's `docker/Dockerfile.dev`, run `scripts/compose rebuild tome`. Do not run `bun install` manually on the host.
 
 ## Terminology
 
