@@ -179,24 +179,6 @@
         }
       }
     },
-    "01KXBNPNJDENZ9BXN5BYZ7JKPT": {
-      "roles": [
-        {
-          "title": "Members"
-        },
-        {
-          "title": "Membership",
-          "linkAdd": "Link type table"
-        }
-      ],
-      "roleIds": [
-        "01M4PPCCVGECZKA75NXZ5Z8E9W",
-        "01M4PPCCVG47BV4XTX6Y5Q266Q"
-      ],
-      "traits": [
-        "set"
-      ]
-    },
     "01KXBNPNJDENZ9BXN5BYZ7JKPV": {
       "roles": [
         "Inspirations",
