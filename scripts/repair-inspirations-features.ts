@@ -10,11 +10,11 @@ import { resolve } from "node:path";
 import {
   parseRelationshipTypesFile,
   serializeRelationshipTypesFile,
-} from "/workspaces/tome/packages/tome-db/src/content/relationship-types-file";
+} from "../../tome/packages/tome-db/src/content/relationship-types-file";
 import {
   type RelationshipEntry,
   serializeRelationshipsFile,
-} from "/workspaces/tome/packages/tome-db/src/content/relationships-file";
+} from "../../tome/packages/tome-db/src/content/relationships-file";
 
 const FEATURES = "01KWN86X6NJZMP5ZESZTNDXY7W";
 const INSPIRATIONS = "01KWN86X6NJZMP5ZESZTNDXXW0";

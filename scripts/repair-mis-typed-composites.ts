@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import {
   type RelationshipEntry,
   serializeRelationshipsFile,
-} from "/workspaces/tome/packages/tome-flatfile/src/content/relationships-file";
+} from "../../tome/packages/tome-flatfile/src/content/relationships-file";
 
 const FEATURES = "01KWN86X6NJZMP5ZESZTNDXY7W";
 const SOLUTIONS = "01KWN86X6NJZMP5ZESZTNDXXYZ";

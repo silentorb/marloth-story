@@ -12,22 +12,22 @@ import {
   parseRelationshipTypesFile,
   serializeRelationshipTypesFile,
   type RelationshipTypeDefinition,
-} from "/workspaces/tome/packages/tome-db/src/content/relationship-types-file";
+} from "../../tome/packages/tome-db/src/content/relationship-types-file";
 import {
   relationshipsFilePath,
   relationshipTypesFilePath,
   resolveContentPath,
   schemaFilePath,
   tableSchemasFilePath,
-} from "/workspaces/tome/packages/tome-db/src/content/paths";
+} from "../../tome/packages/tome-db/src/content/paths";
 import {
   RELATIONSHIPS_FILE_VERSION,
   type RelationshipEntry,
   serializeRelationshipsFile,
-} from "/workspaces/tome/packages/tome-db/src/content/relationships-file";
-import { normalizeRelationshipType } from "/workspaces/tome/packages/tome-db/src/relation-type";
-import { serializeTableSchemasFile } from "/workspaces/tome/packages/tome-db/src/content/table-schemas-file";
-import { serializeSchemaFile } from "/workspaces/tome/packages/tome-db/src/schema-rules/schema-file";
+} from "../../tome/packages/tome-db/src/content/relationships-file";
+import { normalizeRelationshipType } from "../../tome/packages/tome-db/src/relation-type";
+import { serializeTableSchemasFile } from "../../tome/packages/tome-db/src/content/table-schemas-file";
+import { serializeSchemaFile } from "../../tome/packages/tome-db/src/schema-rules/schema-file";
 
 const contentRoot = resolveContentPath(resolve(import.meta.dir, ".."));
 const dryRun = process.argv.includes("--dry-run");
