@@ -228,25 +228,6 @@
         "symmetric"
       ]
     },
-    "01KXBNPNJDENZ9BXN5BYZ7JKPY": {
-      "roles": [
-        {
-          "title": "Ordered members"
-        },
-        {
-          "title": "Ordered membership",
-          "linkAdd": "Link ordered type table"
-        }
-      ],
-      "roleIds": [
-        "01M4PPCCVG79M4TMF77NVXCMK3",
-        "01M4PPCCVGP53WNGAV5F7E3AJG"
-      ],
-      "traits": [
-        "ordered",
-        "set"
-      ]
-    },
     "01KXBNPNJDENZ9BXN5BYZ7JKPZ": {
       "roles": [
         "Inspirations",
@@ -452,24 +433,6 @@
         },
         "1": {
           "typeId": "01KWN86X6NJZMP5ZESZTNDXY4Q"
-        }
-      }
-    },
-    "01KXBNPNJDENZ9BXN5BYZ7JKQD": {
-      "roles": [
-        "Scenes",
-        "Product"
-      ],
-      "roleIds": [
-        "01M4PPCCVG3PFFJA7E7R54PC7M",
-        "01M4PPCCVG9C1SYD9GJKWM14X4"
-      ],
-      "endpoints": {
-        "0": {
-          "typeId": "01KWN86X6NJZMP5ZESZTNDXXYT"
-        },
-        "1": {
-          "typeId": "01KWN86X6MFZQAJ1V36T9592EA"
         }
       }
     },

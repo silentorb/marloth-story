@@ -31,18 +31,18 @@ created_at: 2026-07-18T05:48:56.497Z
         }
       },
       {
-        "id": "hopOrderedMembers",
+        "id": "hopTypedMembers",
         "type": "traverse",
         "inputs": {
-          "association": "01KXBNPNJDENZ9BXN5BYZ7JKPY",
+          "association": "01TMEC0RE000000000000001SA",
           "direction": 0
         }
       },
       {
-        "id": "hopOrderedHubs",
+        "id": "hopTypedHubs",
         "type": "traverse",
         "inputs": {
-          "association": "01KXBNPNJDENZ9BXN5BYZ7JKPY",
+          "association": "01TMEC0RE000000000000001SA",
           "direction": 1
         }
       },
@@ -57,12 +57,12 @@ created_at: 2026-07-18T05:48:56.497Z
         "inputs": {}
       },
       {
-        "id": "exceptOrderedMembers",
+        "id": "exceptTypedMembers",
         "type": "except",
         "inputs": {}
       },
       {
-        "id": "exceptOrderedHubs",
+        "id": "exceptTypedHubs",
         "type": "except",
         "inputs": {}
       },
@@ -111,24 +111,24 @@ created_at: 2026-07-18T05:48:56.497Z
         }
       },
       {
-        "id": "e_in_hopOrderedMembers",
+        "id": "e_in_hopTypedMembers",
         "from": {
           "node": "in",
           "port": "value"
         },
         "to": {
-          "node": "hopOrderedMembers",
+          "node": "hopTypedMembers",
           "port": "collection"
         }
       },
       {
-        "id": "e_in_hopOrderedHubs",
+        "id": "e_in_hopTypedHubs",
         "from": {
           "node": "in",
           "port": "value"
         },
         "to": {
-          "node": "hopOrderedHubs",
+          "node": "hopTypedHubs",
           "port": "collection"
         }
       },
@@ -177,53 +177,53 @@ created_at: 2026-07-18T05:48:56.497Z
         }
       },
       {
-        "id": "e_keep_exceptOrderedMembers",
+        "id": "e_keep_exceptTypedMembers",
         "from": {
           "node": "exceptHubs",
           "port": "collection"
         },
         "to": {
-          "node": "exceptOrderedMembers",
+          "node": "exceptTypedMembers",
           "port": "collection"
         }
       },
       {
-        "id": "e_excl_ordered_members",
+        "id": "e_excl_typed_members",
         "from": {
-          "node": "hopOrderedMembers",
+          "node": "hopTypedMembers",
           "port": "collection"
         },
         "to": {
-          "node": "exceptOrderedMembers",
+          "node": "exceptTypedMembers",
           "port": "exclude"
         }
       },
       {
-        "id": "e_keep_exceptOrderedHubs",
+        "id": "e_keep_exceptTypedHubs",
         "from": {
-          "node": "exceptOrderedMembers",
+          "node": "exceptTypedMembers",
           "port": "collection"
         },
         "to": {
-          "node": "exceptOrderedHubs",
+          "node": "exceptTypedHubs",
           "port": "collection"
         }
       },
       {
-        "id": "e_excl_ordered_hubs",
+        "id": "e_excl_typed_hubs",
         "from": {
-          "node": "hopOrderedHubs",
+          "node": "hopTypedHubs",
           "port": "collection"
         },
         "to": {
-          "node": "exceptOrderedHubs",
+          "node": "exceptTypedHubs",
           "port": "exclude"
         }
       },
       {
         "id": "e_sort",
         "from": {
-          "node": "exceptOrderedHubs",
+          "node": "exceptTypedHubs",
           "port": "collection"
         },
         "to": {
@@ -268,11 +268,11 @@ created_at: 2026-07-18T05:48:56.497Z
       "x": 220,
       "y": 120
     },
-    "hopOrderedMembers": {
+    "hopTypedMembers": {
       "x": 220,
       "y": 240
     },
-    "hopOrderedHubs": {
+    "hopTypedHubs": {
       "x": 220,
       "y": 360
     },
@@ -284,11 +284,11 @@ created_at: 2026-07-18T05:48:56.497Z
       "x": 700,
       "y": 160
     },
-    "exceptOrderedMembers": {
+    "exceptTypedMembers": {
       "x": 920,
       "y": 160
     },
-    "exceptOrderedHubs": {
+    "exceptTypedHubs": {
       "x": 1140,
       "y": 160
     },

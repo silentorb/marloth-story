@@ -15,7 +15,8 @@ const PRODUCTS_TABLE = "01KWN86X6NJZMP5ZESZTNDXXYT";
 const WONDERLAND = "01KWN86X6NJZMP5ZESZTNDXXXN";
 
 const CHARACTERS_SCENE_COMPOSITE = "01KXBNPNJDENZ9BXN5BYZ7JKQ8";
-const SCENE_PRODUCT_COMPOSITE = "01KXBNPNJDENZ9BXN5BYZ7JKQD";
+const SCENE_PART_COMPOSITE = "01KXBNPNJDENZ9BXN5BYZ7JKQB";
+const PART_PRODUCT_COMPOSITE = "01KXBNPNJDENZ9BXN5BYZ7JKQ5";
 const INSPIRATION_FEATURE_COMPOSITE = "01KXBNPNJDENZ9BXN5BYZ7JKPR";
 const THEME_EDGE = "01KXBNPNJDENZ9BXN5BYZ7JKQP:0";
 
@@ -76,9 +77,10 @@ export function starterDynamicPropertySeeds(): {
         resolverId: "characters.sceneCountByProduct",
         params: {
           characters_scene_composite: CHARACTERS_SCENE_COMPOSITE,
-          scene_product_composite: SCENE_PRODUCT_COMPOSITE,
+          // A scene's product is its part's product.
+          scene_part_composite: SCENE_PART_COMPOSITE,
+          part_product_composite: PART_PRODUCT_COMPOSITE,
           scenes_edge_label: `${CHARACTERS_SCENE_COMPOSITE}:0`,
-          product_edge_label: `${SCENE_PRODUCT_COMPOSITE}:1`,
           scenes_table_id: SCENES_TABLE,
           products_table_id: PRODUCTS_TABLE,
           hide_legacy_keys: ["twold_scene_count"],

@@ -52,14 +52,14 @@
       "resolverId": "characters.sceneCountByProduct",
       "params": {
         "characters_scene_composite": "01KXBNPNJDENZ9BXN5BYZ7JKQ8",
-        "scene_product_composite": "01KXBNPNJDENZ9BXN5BYZ7JKQD",
         "scenes_edge_label": "01KXBNPNJDENZ9BXN5BYZ7JKQ8:0",
-        "product_edge_label": "01KXBNPNJDENZ9BXN5BYZ7JKQD:1",
         "scenes_table_id": "01KWN86X6MFZQAJ1V36T9592EA",
         "products_table_id": "01KWN86X6NJZMP5ZESZTNDXXYT",
         "hide_legacy_keys": [
           "twold_scene_count"
-        ]
+        ],
+        "scene_part_composite": "01KXBNPNJDENZ9BXN5BYZ7JKQB",
+        "part_product_composite": "01KXBNPNJDENZ9BXN5BYZ7JKQ5"
       }
     }
   ]
