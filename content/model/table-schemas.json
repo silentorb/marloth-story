@@ -85,6 +85,13 @@
           "type": "relation",
           "association": "01KXBNPNJDENZ9BXN5BYZ7JKQK",
           "endpoint": 0
+        },
+        {
+          "key": "scenes",
+          "name": "\ud83c\udf0c Scenes",
+          "type": "relation",
+          "association": "01KXBNPNJDENZ9BXN5BYZ7JKQD",
+          "endpoint": 0
         }
       ]
     },
@@ -538,6 +545,13 @@
           "type": "relation",
           "association": "01KXBNPNJDENZ9BXN5BYZ7JKQA",
           "endpoint": 0
+        },
+        {
+          "key": "product",
+          "name": "Product",
+          "type": "relation",
+          "association": "01KXBNPNJDENZ9BXN5BYZ7JKQD",
+          "endpoint": 1
         }
       ]
     },

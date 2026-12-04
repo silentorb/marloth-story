@@ -51,7 +51,7 @@ Types below are **semantic**. In the graph, type is inferred from title, `IS_A` 
 | Type | Description | Typical location (legacy path) |
 | --- | --- | --- |
 | **Product** | Top-level deliverable: a book in the trilogy, a game, or adjacent work. Primary **scope** dimension. | `Marloth/Data/Products/` |
-| **Part** | Major division within a book's structure (e.g. *The Orphanage*, *The Castle*). A scene's book is its Part's book; there is no direct Scene → Product link. Scene order is `order` on the Scene → Part edge, Part order is `order` on the Product → Part edge, and book order is the Product's `order` property. | `Marloth/TWOLD Plot/.../Parts database/` |
+| **Part** | Major division within a book's structure (e.g. *The Orphanage*, *The Castle*). A scene's book is its Part's book. A scene in no Part links to its book directly (Scene → Product); a scene in a Part generally has no direct Product link. Scene order is `order` on the Scene → Part edge, Part order is `order` on the Product → Part edge, and book order is the Product's `order` property. | `Marloth/TWOLD Plot/.../Parts database/` |
 | **Arc** | Plot or thematic thread spanning scenes (e.g. forest arc, sorceress arc). Sequenced via relative **dependency** constraints (not calendar dates); see Tome [tome-sequencing](../../tome/docs/features/tome-sequencing.md). | `Marloth/TWOLD Plot/Arcs/` |
 | **Scene** | Concrete story beat or sequence; primary unit linking plot structure to future prose. | `Marloth/Scenes/`, `Marloth/TWOLD Plot/.../Scene Archive/` |
 
