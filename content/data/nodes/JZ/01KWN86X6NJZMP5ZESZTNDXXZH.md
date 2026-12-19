@@ -34,7 +34,7 @@ created_at: 2026-07-18T05:48:56.497Z
         "id": "hopTypedMembers",
         "type": "traverse",
         "inputs": {
-          "association": "01TMEC0RE000000000000001SA",
+          "association": "0000HY7RKP5AG9DY02XJ5DX40D",
           "direction": 0
         }
       },
@@ -42,7 +42,7 @@ created_at: 2026-07-18T05:48:56.497Z
         "id": "hopTypedHubs",
         "type": "traverse",
         "inputs": {
-          "association": "01TMEC0RE000000000000001SA",
+          "association": "0000HY7RKP5AG9DY02XJ5DX40D",
           "direction": 1
         }
       },

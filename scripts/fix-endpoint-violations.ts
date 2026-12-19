@@ -12,8 +12,9 @@
 import { resolve } from "node:path";
 import { ContentStore } from "../../tome/packages/tome-flatfile/src/content/store";
 import type { RelationshipEntry } from "../../tome/packages/tome-flatfile/src/content/relationships-file";
+import { CORE_IS_A_TYPE_ID } from "../../tome/packages/tome-graph-interfaces/src/core-ontology";
 
-const IS_A = "01TMEC0RE000000000000001SA";
+const IS_A = CORE_IS_A_TYPE_ID;
 const FEATURES_PRODUCTS = "01KXBNPNJDENZ9BXN5BYZ7JKQ4"; // a = Product, b = Feature
 const SOLUTIONS_PRODUCTS = "01KXBNPNJDENZ9BXN5BYZ7JKQK"; // a = Product, b = Solution
 
