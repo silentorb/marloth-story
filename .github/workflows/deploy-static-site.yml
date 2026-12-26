@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   deploy:
-    uses: silentorb/tome/.github/workflows/deploy-static-site.yml@v0.13.0
+    uses: silentorb/tome/.github/workflows/deploy-static-site.yml@v0.15.0
     permissions:
       id-token: write
       contents: read
